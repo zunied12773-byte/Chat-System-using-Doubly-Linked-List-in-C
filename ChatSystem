@@ -1,0 +1,75 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Node {
+    char message[200];
+    struct Node* prev;
+    struct Node* next;
+};
+
+struct Node* head = NULL;
+struct Node* tail = NULL;
+
+void insertMessage(char* msg) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    strcpy(newNode->message, msg);
+    newNode->prev = tail;
+    newNode->next = NULL;
+
+    if (head == NULL) {
+        head = newNode;
+        tail = newNode;
+    } else {
+        tail->next = newNode;
+        tail = newNode;
+    }
+}
+
+void deleteOldest() {
+    if (head == NULL) {
+        printf("No messages to delete!\n");
+        return;
+    }
+    struct Node* temp = head;
+    head = head->next;
+    if (head != NULL) head->prev = NULL;
+    else tail = NULL;
+    free(temp);
+}
+
+void traverseForward() {
+    struct Node* temp = head;
+    printf("\nChat (Oldest → Newest):\n");
+    while (temp != NULL) {
+        printf("%s\n", temp->message);
+        temp = temp->next;
+    }
+}
+
+void traverseBackward() {
+    struct Node* temp = tail;
+    printf("\nChat (Newest → Oldest):\n");
+    while (temp != NULL) {
+        printf("%s\n", temp->message);
+        temp = temp->prev;
+    }
+}
+
+int main() {
+    insertMessage("User: Hello!");
+    insertMessage("Bot: Hi, how can I help you?");
+    insertMessage("User: What is a doubly linked list?");
+    insertMessage("Bot: It is a structure with prev and next pointers.");
+    insertMessage("User: Thanks!");
+    insertMessage("Bot: You're welcome!");
+
+    traverseForward();
+    traverseBackward();
+
+    printf("\nDeleting oldest message...\n");
+    deleteOldest();
+    traverseForward();
+
+    return 0;
+}
